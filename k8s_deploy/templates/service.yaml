@@ -1,0 +1,16 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ name }}
+  namespace: {{ namespace | default('default') }}
+  labels:
+    app: {{ name }}
+    managed-by: k8s-deploy-cli
+spec:
+  type: {{ service_type | default('ClusterIP') }}
+  selector:
+    app: {{ name }}
+  ports:
+    - protocol: TCP
+      port: {{ port | default(80) }}
+      targetPort: {{ target_port | default(8080) }}

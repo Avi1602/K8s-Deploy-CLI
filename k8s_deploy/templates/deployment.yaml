@@ -1,0 +1,47 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ name }}
+  namespace: {{ namespace | default('default') }}
+  labels:
+    app: {{ name }}
+    managed-by: k8s-deploy-cli
+spec:
+  replicas: {{ replicas | default(3) }}
+  selector:
+    matchLabels:
+      app: {{ name }}
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: {{ max_surge | default('25%') }}
+      maxUnavailable: {{ max_unavailable | default(0) }}
+  template:
+    metadata:
+      labels:
+        app: {{ name }}
+    spec:
+      containers:
+        - name: {{ name }}
+          image: {{ image }}
+          ports:
+            - containerPort: {{ port | default(8080) }}
+          resources:
+            requests:
+              cpu: {{ cpu_request | default('100m') }}
+              memory: {{ memory_request | default('128Mi') }}
+            limits:
+              cpu: {{ cpu_limit | default('500m') }}
+              memory: {{ memory_limit | default('512Mi') }}
+          readinessProbe:
+            httpGet:
+              path: /healthz
+              port: {{ port | default(8080) }}
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: {{ port | default(8080) }}
+            initialDelaySeconds: 15
+            periodSeconds: 20

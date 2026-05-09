@@ -1,0 +1,28 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: {{ name }}
+  namespace: {{ namespace | default('default') }}
+  annotations:
+    nginx.ingress.kubernetes.io/rewrite-target: /
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+  labels:
+    app: {{ name }}
+    managed-by: k8s-deploy-cli
+spec:
+  ingressClassName: nginx
+  tls:
+    - hosts:
+        - {{ host | default('app.example.com') }}
+      secretName: {{ name }}-tls
+  rules:
+    - host: {{ host | default('app.example.com') }}
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: {{ name }}
+                port:
+                  number: {{ service_port | default(80) }}
